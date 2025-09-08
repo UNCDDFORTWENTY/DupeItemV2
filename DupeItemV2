@@ -1,0 +1,171 @@
+--// DS SCRIPTS v2.01 with Loading Screen + Boss Intro Effect
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "DSScriptsUI"
+gui.ResetOnSpawn = false
+
+--== Loading Screen ==--
+local loadingFrame = Instance.new("Frame", gui)
+loadingFrame.Size = UDim2.new(1, 0, 1, 0)
+loadingFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+
+local loadingText = Instance.new("TextLabel", loadingFrame)
+loadingText.Size = UDim2.new(1, 0, 0, 100)
+loadingText.Position = UDim2.new(0, 0, 0.35, 0)
+loadingText.Text = "Loading DS SCRIPTS..."
+loadingText.Font = Enum.Font.GothamBold
+loadingText.TextSize = 32
+loadingText.TextColor3 = Color3.fromRGB(255, 255, 255)
+loadingText.BackgroundTransparency = 1
+
+-- Gradient effect
+local gradient = Instance.new("UIGradient", loadingText)
+gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 200, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 0, 200)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 255, 150))
+}
+gradient.Rotation = 0
+
+-- Countdown text
+local countdown = Instance.new("TextLabel", loadingFrame)
+countdown.Size = UDim2.new(1, 0, 0, 50)
+countdown.Position = UDim2.new(0, 0, 0.48, 0)
+countdown.BackgroundTransparency = 1
+countdown.Font = Enum.Font.Gotham
+countdown.TextSize = 22
+countdown.TextColor3 = Color3.fromRGB(200, 200, 200)
+
+-- Progress Bar Background
+local barBG = Instance.new("Frame", loadingFrame)
+barBG.Size = UDim2.new(0.6, 0, 0, 25)
+barBG.Position = UDim2.new(0.2, 0, 0.6, 0)
+barBG.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+barBG.BorderSizePixel = 0
+Instance.new("UICorner", barBG).CornerRadius = UDim.new(0, 8)
+
+-- Progress Bar Fill
+local barFill = Instance.new("Frame", barBG)
+barFill.Size = UDim2.new(0, 0, 1, 0)
+barFill.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+barFill.BorderSizePixel = 0
+Instance.new("UICorner", barFill).CornerRadius = UDim.new(0, 8)
+
+--== Main UI (hidden until finish loading + intro) ==--
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 250, 0, 280)
+frame.Position = UDim2.new(0.7, 0, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.BorderSizePixel = 0
+frame.Visible = false
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+title.Text = "DS SCRIPTS v2.01"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.BorderSizePixel = 0
+Instance.new("UICorner", title).CornerRadius = UDim.new(0, 10)
+
+-- Holder for buttons
+local holder = Instance.new("Frame", frame)
+holder.Size = UDim2.new(1, -20, 1, -60)
+holder.Position = UDim2.new(0, 10, 0, 50)
+holder.BackgroundTransparency = 1
+local list = Instance.new("UIListLayout", holder)
+list.Padding = UDim.new(0, 10)
+list.FillDirection = Enum.FillDirection.Vertical
+list.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- Button Maker
+local function makeButton(name, color, callback)
+    local btn = Instance.new("TextButton", holder)
+    btn.Size = UDim2.new(1, 0, 0, 40)
+    btn.BackgroundColor3 = color
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 14
+    btn.BorderSizePixel = 0
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    
+    btn.MouseButton1Click:Connect(function()
+        if callback then callback() end
+    end)
+end
+
+-- Example Buttons (placeholders)
+makeButton("Egg Randomizer", Color3.fromRGB(200, 60, 60), function()
+    print("Egg Randomizer clicked")
+end)
+
+makeButton("Item Duplicator", Color3.fromRGB(80, 120, 200), function()
+    print("Item Duplicator clicked")
+end)
+
+makeButton("Mutation Finder", Color3.fromRGB(60, 200, 120), function()
+    print("Mutation Finder clicked")
+end)
+
+makeButton("Exit", Color3.fromRGB(120, 120, 120), function()
+    gui.Enabled = false
+end)
+
+--== Disable Controls while loading ==--
+local PlayerModule = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"))
+local Controls = PlayerModule:GetControls()
+Controls:Disable()
+
+--== Animate progress + countdown + gradient cycle ==--
+task.spawn(function()
+    local duration = 50 -- seconds
+    local steps = 100
+    for i = 1, steps do
+        -- progress bar
+        barFill.Size = UDim2.new(i/steps, 0, 1, 0)
+        local timeLeft = math.ceil(duration - (i/steps) * duration)
+        countdown.Text = "Time remaining: " .. timeLeft .. "s"
+        
+        -- rotate gradient for shimmer effect
+        gradient.Rotation = (i * 3) % 360
+        
+        task.wait(duration/steps)
+    end
+
+    -- Pag tapos na loading
+    loadingFrame:Destroy()
+
+    --== Boss Intro ==--
+    local introText = Instance.new("TextLabel", gui)
+    introText.Size = UDim2.new(1, 0, 1, 0)
+    introText.BackgroundTransparency = 1
+    introText.Text = "WELCOME TO DS SCRIPTS v2.01"
+    introText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    introText.Font = Enum.Font.GothamBold
+    introText.TextScaled = true
+
+    -- zoom + fade
+    introText.TextTransparency = 1
+    for i = 1, 30 do
+        introText.TextTransparency = 1 - (i / 30)
+        introText.TextSize = 50 + (i * 2)
+        task.wait(0.05)
+    end
+    task.wait(2)
+    for i = 1, 30 do
+        introText.TextTransparency = i / 30
+        task.wait(0.05)
+    end
+    introText:Destroy()
+
+    -- show main menu
+    frame.Visible = true
+    Controls:Enable()
+end)
+  
